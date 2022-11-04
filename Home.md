@@ -154,6 +154,12 @@ do
 
 done
 
+bcftools stats SRR6922141.vcf > SRR6922141.vcf.stats.txt
+bcftools stats SRR6922185.vcf > SRR6922185.vcf.stats.txt
+bcftools stats SRR6922187.vcf > SRR6922187.vcf.stats.txt
+bcftools stats SRR6922236.vcf > SRR6922236.vcf.stats.txt
+
+
 for f in *_sorted.RG.bam
 do
   	BASE=$( basename $f | sed 's/-trimmed_sorted.RG.bam*//g' )
@@ -201,12 +207,6 @@ bcftools --version
 
 bcftools stats solenopsis_combined.vcf.gz > solenopsis_combined.vcf.stats.txt
 
-/pickett_shared/software/gatk-4.2.6.1/gatk VariantFiltration
-> -R UNIL_Sinv_3.0.fasta
-> -V solenopsis_combined.vcf.gz \
-> -O solenopsis_combined.Basicfilters.vcf \
-> -filter-name "basic_filter" -filter "QUAL > 20.0 && DP > 5"
-
 /pickett_shared/software/gatk-4.2.6.1/gatk VariantFiltration \
         -R UNIL_Sinv_3.0.fasta  \
         -V solenopsis_combined.vcf \
@@ -217,3 +217,6 @@ bcftools stats solenopsis_combined.vcf.gz > solenopsis_combined.vcf.stats.txt
         -filter-name "SOR_filter" -filter "SOR > 4.0" \
         -filter-name "MQRankSum" -filter "MQRankSum < -12.5" \
         -filter-name "ReadPosRankSum" -filter "ReadPosRankSum < -8.0"
+
+bcftools stats -f "PASS,." solenopsis_combined.GATKfilters.vcf >solenopsis_combined.GATKfilters.vcf.stats.txt
+bcftools stats -f "PASS,." solenopsis_combined.vcf.gz >solenopsis_combined.vcf.stats.txt
