@@ -63,7 +63,7 @@ fastqc SRR6922236-trimmed.fastq
 cd ..
 ```
 
-The next step was to map my reads to a reference genome. this was accomplished using Burrows-Wheeler alignment software. Out of this step I got the number/percentage of reads that mapped to my genome as well as added read groups to prep my mapped reads for gatk.
+The next step was to map my reads to a reference genome. This was accomplished using Burrows-Wheeler alignment software. 
 
 ```
 mkdir 4_read_mapping
@@ -97,8 +97,10 @@ do
         -o ${basename}_sorted.bam
 
 done
+```
 
-
+After running bwa and mapping my reads I used samtools with the function flagstat to determine what % of my reads were mapped to the reference genome. This was then viewed using cat.
+```
 samtools flagstat SRR6922141-trimmed_sorted.bam > SRR6922141_sorted.stats
 samtools flagstat SRR6922185-trimmed_sorted.bam > SRR6922185_sorted.stats
 samtools flagstat SRR6922187-trimmed_sorted.bam > SRR6922187_sorted.stats
@@ -108,7 +110,11 @@ cat SRR6922141_sorted.stats
 cat SRR6922185_sorted.stats
 cat SRR6922187_sorted.stats
 cat SRR6922236_sorted.stats
+```
 
+After mapping my reads, I added read groups to my sorted Bam file so that my data was ready for input into gatk.
+
+```
 spack load openjdk@11.0.8_10%gcc@8.4.1
 java --version
 	openjdk 11.0.8 2020-07-14
@@ -131,7 +137,7 @@ done
 cd ..
 ```
 
-After doing this I used gatk to call any SNPs or Indels present in my reads and place all that data in VCF files. I then used IGV to visualize these SNPs and Indels present in my VCF files. 
+After doing this I used gatk to call any SNPs or Indels present in my reads and place all that data in VCF files. I then used BCFtools to count the number of SNPs and Indels in each sample.  
 
 ```
 mkdir 5_gatk
@@ -154,12 +160,20 @@ do
 
 done
 
+spack load bcftools
+bcftools --version
+        bcftools 1.10.2
+        Using htslib 1.10.2
+
 bcftools stats SRR6922141.vcf > SRR6922141.vcf.stats.txt
 bcftools stats SRR6922185.vcf > SRR6922185.vcf.stats.txt
 bcftools stats SRR6922187.vcf > SRR6922187.vcf.stats.txt
 bcftools stats SRR6922236.vcf > SRR6922236.vcf.stats.txt
+```
 
+I then used IGV to visualize these SNPs and Indels present in my VCF files before creating a gvcf file for each sample so they can be combined downstream. 
 
+```
 for f in *_sorted.RG.bam
 do
   	BASE=$( basename $f | sed 's/-trimmed_sorted.RG.bam*//g' )
@@ -175,7 +189,7 @@ do
 done
 ```
 
-I then combined all my samples GVCF files before filtering out any false SNPs and Indels from my data.
+I then combined all my sample GVCF files before filtering out any false SNPs and Indels from my data. I used BCFtools to determine the number of SNPs and Indels that were called before and after filtering.
 ```
 cd ..
 mkdir 6_gatk_combine
@@ -200,10 +214,6 @@ ln -s ../5_gatk/*g.vcf .
 > -V solenopsis_combined.g.vcf.gz \
 > -O solenopsis_combined.vcf.gz
 
-spack load bcftools
-bcftools --version
-        bcftools 1.10.2
-        Using htslib 1.10.2
 
 bcftools stats solenopsis_combined.vcf.gz > solenopsis_combined.vcf.stats.txt
 
